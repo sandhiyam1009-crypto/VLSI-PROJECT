@@ -1,0 +1,155 @@
+module tb_counter;
+
+reg clk;
+
+reg reset;
+
+reg mode;
+
+wire [3:0] counter;
+
+wire clk_d;
+
+
+
+up_counter uut (
+
+.clk(clk),
+
+.reset(reset),
+
+.mode(mode),
+
+.counter(counter),
+
+.clk_d(clk_d)
+
+);
+
+initial begin
+
+clk = 1'b0;
+
+forever #10 clk = ~clk;
+
+end
+
+
+
+initial begin
+
+$monitor("Time=%0t | Reset=%b | Mode=%b | Counter=%d | Clock_D=%b",
+
+$time, reset, mode, counter, clk_d);
+
+end
+
+
+initial begin
+
+
+
+$dumpfile("counter.vcd");
+
+$dumpvars(0, tb_counter);
+
+
+reset = 1'b1;
+
+mode = 1'b1;
+
+#40;
+
+reset = 1'b0;
+
+
+$display("----- UP COUNTER -----");
+
+mode = 1'b1;
+
+#500;
+
+
+
+$display("----- DOWN COUNTER -----");
+
+mode = 1'b0;
+
+#500;
+
+
+$display("----- RESET TEST -----");
+
+reset = 1'b1;
+
+#40;
+
+reset = 1'b0;
+
+#100;
+
+$display("----- SIMULATION COMPLETED -----");
+
+$finish;
+
+end
+
+endmodule
+ module up_counter(
+
+input clk,
+
+input reset,
+
+input mode,
+
+output [3:0] counter,
+
+output wire clk_d
+
+);
+
+reg [3:0] count;
+
+reg [28:0] div_cnt;
+
+always @(posedge clk or posedge reset)
+
+begin
+
+if (reset)
+
+div_cnt <= 29'd0;
+
+else
+
+div_cnt <= div_cnt + 1'b1;
+
+end
+
+
+assign clk_d = div_cnt[0];
+
+
+
+always @(posedge clk_d or posedge reset)
+
+begin
+
+if (reset)
+
+count <= 4'd0;
+
+else if (mode == 1'b1)
+
+count <= count + 4'd1;
+
+else
+
+count <= count - 4'd1;
+
+end
+
+assign counter = count;
+
+endmodule
